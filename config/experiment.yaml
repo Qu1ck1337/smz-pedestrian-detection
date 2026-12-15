@@ -1,0 +1,186 @@
+schema_version: 1
+status: pre_inference_data_revision_by_author
+protocol_version: 4
+revision_date: '2026-11-24'
+model:
+  architecture: YOLO11s
+  weights_file: yolo11s.pt
+  pretraining: COCO
+  fine_tune: false
+  weights_sha256: null
+  precision: fp32
+  batch_size: 1
+  eval: true
+  gradients: false
+  tta: false
+  compile: false
+  confidence_threshold: 0.25
+  nms_iou_threshold: 0.7
+  max_det: 300
+data:
+  name: BDD100K
+  task: detection
+  root_path: null
+  annotation_version: Internet Archive bdd100k_labels.zip; pre-2018-08-28 per-image
+    schema
+  annotation_sha256: a8bed9c8f4371f85a57cbd7aec5d7d40f5723cecfa611de0923e01a18c39822a
+  main_split: val
+  main_split_expansion_requires_new_protocol: true
+  main_include_negative_images: true
+  expected_native_width: 1280
+  expected_native_height: 720
+  pilot_split: train
+  pilot_n_images: 1000
+  sampling_seed: 20261012
+  target_gt_class: person
+  legacy_alias_requires_schema_check: person
+  predicted_class: person
+  ignore_rider_only_after_pedestrian_matching: true
+  matching_iou: 0.5
+  tiny_diagnostic_iou: 0.3
+  coordinate_converter_version: bdd-legacy-continuous; ucbdrive/bdd-data e0e54415d8c2659d606ef0721925aa5c09822732;
+    local adapter smz/legacy_bdd.py
+  s_definition: sqrt(width * height) in original annotation pixel coordinates
+  groups:
+    S: 0 < s < 32
+    T: 0 < s < 16; subset of S
+    M: 32 <= s < 96
+    L: s >= 96
+    C: S AND 44 <= height <= 56 AND occluded is false AND truncated is false
+  audit_n_images: 200
+  annotation_md5: 035bd9e56c0c2dbdef2165e0bf1cf6a5
+  annotation_source_url: https://archive.org/download/bdd100k/bdd100k_labels.zip
+  annotation_size_bytes: 154084208
+  coordinate_convention: bdd-legacy-continuous
+  degenerate_target_rider_policy: exclude_nonpositive_extents_with_ID_audit_keep_images_no_source_changes
+  other_geometry_error_policy: stop_no_clipping
+  equivalent_to_det20: false
+  census_report: reports/technical/2026-11-24_data_revision/census_val.json
+resize:
+  imgsz_levels:
+  - 320
+  - 640
+  - 960
+  - 1280
+  reference_imgsz: 1280
+  transform: LetterBox
+  new_shape: (imgsz, imgsz)
+  auto: true
+  scaleup: false
+  scale_fill: false
+  center: true
+  stride: 32
+  padding_value: 114
+  interpolation: cv2.INTER_LINEAR
+  single_resize_only: true
+  expected_content_wh:
+  - - 320
+    - 180
+  - - 640
+    - 360
+  - - 960
+    - 540
+  - - 1280
+    - 720
+  expected_tensor_wh:
+  - - 320
+    - 192
+  - - 640
+    - 384
+  - - 960
+    - 544
+  - - 1280
+    - 736
+hardware:
+  status: planned_not_verified
+  planned_gpu: NVIDIA GeForce RTX 5080 16 GB
+  planned_cpu: AMD Ryzen 9 9950X3D
+  actual_manifest_path: null
+  forbid_mixing_hosts: true
+timing:
+  warmup_iterations_per_level: 100
+  passes: 3
+  images_per_pass: 2000
+  same_image_set_across_levels: true
+  randomize_level_order_between_passes: true
+  detector_latency: 'CUDA events: forward only on ready GPU tensor'
+  pipeline_latency: 'synchronized wall-clock: RAM JPEG bytes through decode, preprocess,
+    H2D, forward, NMS, D2H to CPU detections'
+  exclude:
+  - disk_io
+  - network_io
+  - weights_loading
+  - visualization
+  - example_saving
+  - camera_capture
+  - actuator
+  report_quantiles:
+  - 0.5
+  - 0.95
+  report_deadline_exceedance_fraction: true
+hypotheses:
+  delta_S: R_S(1280)-R_S(640)
+  delta_L: R_L(1280)-R_L(640)
+  G_mid: R_S(960)-R_S(640)
+  G_high: R_S(1280)-R_S(960)
+  contrasts:
+  - delta_S-0.10
+  - delta_S-delta_L-0.05
+  - delta_S-2*delta_L
+  - 0.5*G_mid-G_high
+  - G_mid-0.02
+  unit: proportion, not percent relative change
+  confirmatory_direction: lower confidence bound > 0
+  large_degradation_ratio_requires_positive_stable_denominator: true
+  negative_G_high_is_not_automatic_saturation: true
+  ratio_reporting: descriptive_only_if_lower_descriptive_95pct_CI_delta_L_is_positive
+  H3_interpretation: bounded_additional_gain_not_proof_of_saturation
+statistics:
+  bootstrap_unit: image
+  paired_indices_for_all_levels_and_groups: true
+  resamples: 10000
+  seed: 20261012
+  recall_estimator: sum(TP) / sum(GT)
+  descriptive_ci_level: 0.95
+  confirmatory_family_size: 5
+  confirmatory_alpha: 0.05
+  multiplicity: Bonferroni
+  one_sided_alpha_per_contrast: 0.01
+  preferred_ci_method: BCa; implementation and coverage to be validated before main
+    analysis
+  degenerate_or_empty_group_action: block_only_claims_and_selection_criteria_depending_on_the_affected_metric
+  invalid_resample_action: report_invalidity_do_not_silently_drop_block_affected_inference_until_resolved
+  power_target: 0.8
+  joint_power_targets:
+    H2: 0.8
+    H3: 0.8
+  main_contrast: delta_S-delta_L
+  C_assessment: report_GT_and_image_counts_visibility_exclusions_pilot_precision_and_interval_validity
+  combined_families_fwer_005_claimed: false
+  power_simulations_per_design: 2000
+  main_contrast_descriptive_ci_max_width: 0.1
+  power_status: pending_pilot_and_cluster_simulation
+scenario_file: scenario.json
+selection:
+  interpretation: educational model criteria, not automotive safety certification
+  false_negative_budget: 0.15
+  small_recall_lower_bound_min: 0.85
+  critical_recall_lower_bound_min: 0.85
+  critical_group_role: required_for_admissibility_not_required_for_H1_H2_H3
+  admissible_mode_guaranteed: false
+  no_admissible_configuration_meaning: no_mode_passes_the_admission_rule_not_proof_of_population_infeasibility
+  insufficient_data_condition: no_passing_mode_and_any_required_metric_is_not_reliably_evaluable
+  hypothesis_power_is_selection_gate: false
+  fppi_upper_bound_max: 0.1
+  pipeline_p95_ms_max: 50.0
+  quality_family_size: 12
+  quality_family_alpha: 0.05
+  quality_alpha_per_bound: 0.004166666666666667
+  quality_multiplicity: Bonferroni; separate from hypothesis family
+  objective: minimum measured pipeline_p95_ms among passing modes
+  tie_break: smaller imgsz
+  outputs:
+  - admissible_mode
+  - no_admissible_configuration
+  - insufficient_data
+  allow_relaxing_constraints_after_results: false

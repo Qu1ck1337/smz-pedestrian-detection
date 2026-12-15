@@ -1,0 +1,13 @@
+{
+  "speed_kmh": 50.0,
+  "frame_rate_hz": 20.0,
+  "design_latency_s": 0.05,
+  "actuator_delay_s": 0.2,
+  "deceleration_m_s2": 6.0,
+  "distance_margin_m": 2.0,
+  "appearance_distance_m": 22.5,
+  "person_height_m": 1.7,
+  "person_width_m": 0.5,
+  "focal_x_px": 650.0,
+  "focal_y_px": 650.0
+}
